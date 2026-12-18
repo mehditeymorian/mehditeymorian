@@ -367,10 +367,55 @@ button[aria-pressed='true'] {
   z-index: 5;
   box-shadow: 0 1px 5px color-mix(in srgb, var(--ink) 12%, transparent);
 }
-.mt-weather small {
-  font-size: 10px;
+.mt-forecast {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 0 12px;
+  padding: 6px 12px 0 6px;
+}
+.mt-forecast strong,
+.mt-forecast time {
   display: block;
+  white-space: nowrap;
+}
+.mt-forecast time {
   color: var(--soft);
+  margin-top: 3px;
+}
+.mt-forecast input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  height: 24px;
+  cursor: pointer;
+  accent-color: var(--mint);
+}
+.mt-forecast small {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  right: 0;
+  background: var(--paper);
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+.mt-key {
+  text-align: right;
+  font-size: 10px;
+}
+.mt-key a {
+  color: var(--mint);
+}
+.mt-key .mt-ramp {
+  min-width: 90px;
+}
+@container (max-width: 400px) {
+  .mt-forecast {
+    font-size: 10px;
+    column-gap: 6px;
+    padding-right: 7px;
+    right: 8px;
+  }
 }
 .mt-weather button {
   border: 0;

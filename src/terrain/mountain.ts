@@ -1,14 +1,7 @@
 import { prepare } from './canvas'
 import { altitude, clamp, type Point } from './geo'
-function weather(x: number, y: number, z: number, t: number) {
-  return (
-    13 -
-    (z - 2000) * 0.0062 +
-    5.4 * Math.sin(x * 0.085 + y * 0.055 - t + 1.25 * Math.sin(y * 0.09 - t * 0.4)) +
-    3.5 * Math.cos(y * 0.14 + x * 0.065 - t * 0.72) +
-    2.4 * Math.sin(x * 0.19 - y * 0.06 - t * 1.35)
-  )
-}
+import { temperatureField, type Forecast } from './forecast'
+
 export function makeScene(terrain: HTMLCanvasElement) {
   const s = prepare(terrain)
   if (!s) return
@@ -125,16 +118,32 @@ export function makeScene(terrain: HTMLCanvasElement) {
   return { ...s, W, H, live, xx, yy, zz, buff, texture, pix, lut, img, mesh, project }
 }
 export type Scene = NonNullable<ReturnType<typeof makeScene>>
-export function renderWeather(scene: Scene, center: Point, clock: number, pin: HTMLButtonElement) {
+export function renderWeather(
+  scene: Scene,
+  center: Point,
+  forecast: Forecast | null,
+  minute: number,
+  pin: HTMLButtonElement,
+) {
   const { ctx: c, w, h, live, xx, yy, zz, buff, texture, pix, lut, img, mesh, project } = scene
-  for (let i = 0; i < live.length; i++) {
-    const p = live[i],
-      v = weather(xx[p], yy[p], zz[p], clock),
-      idx = 4 * clamp(Math.round(128 + v * 8), 0, 255)
-    pix[p * 4] = lut[idx]
-    pix[p * 4 + 1] = lut[idx + 1]
-    pix[p * 4 + 2] = lut[idx + 2]
-    pix[p * 4 + 3] = Math.round(222 + 17 * Math.cos(v * 1.57))
+  const at = forecast ? temperatureField(forecast, minute) : null
+  if (at && forecast) {
+    const [low, high] = forecast.scale
+    const step = 255 / (high - low)
+    for (const p of live) {
+      const value = at(xx[p], yy[p], zz[p])
+      const idx = 4 * clamp(Math.round((value - low) * step), 0, 255)
+      pix[p * 4] = lut[idx]
+      pix[p * 4 + 1] = lut[idx + 1]
+      pix[p * 4 + 2] = lut[idx + 2]
+      pix[p * 4 + 3] = Math.round(222 + 17 * Math.cos(value * 1.57))
+    }
+  } else {
+    // Show monochrome relief without implying weather data while offline.
+    for (const p of live) {
+      pix[p * 4] = pix[p * 4 + 1] = pix[p * 4 + 2] = 128
+      pix[p * 4 + 3] = Math.round(34 + (125 * (zz[p] - 1500)) / 4200)
+    }
   }
   buff.putImageData(texture, 0, 0)
   c.clearRect(0, 0, w, h)
@@ -153,9 +162,8 @@ export function renderWeather(scene: Scene, center: Point, clock: number, pin: H
   tip.style.setProperty('--stem', 'calc(50% - ' + offset + 'px)')
   const label =
     Math.round(z).toLocaleString('en-US') +
-    ' m · ' +
-    Math.round(weather(...center, z, clock)) +
-    '°C'
+    ' m' +
+    (at ? ' · ' + at(...center, z).toFixed(1) + '°C' : '')
   if (tip.textContent !== label) tip.textContent = label
 }
 
@@ -163,13 +171,13 @@ export function pick(scene: Scene, e: { clientX: number; clientY: number }): Poi
   const { W, H, live, xx, yy, w, h } = scene,
     r = scene.ctx.canvas.getBoundingClientRect()
   const X = (clamp(e.clientX - r.left, w < 621 ? 14 : w * 0.44, w - 12) * W) / w,
-    Y = (clamp(e.clientY - r.top, 0, h - 66) * H) / h
+    Y = (clamp(e.clientY - r.top, 0, h - 97) * H) / h
   let best = Infinity,
     at = -1
   for (const p of live) {
     const u = p % W,
       v = Math.floor(p / W)
-    if (v > ((h - 65) * H) / h || u < (w < 621 ? 0.04 : 0.44) * W) continue
+    if (v > ((h - 96) * H) / h || u < (w < 621 ? 0.04 : 0.44) * W) continue
     const d = (u - X) ** 2 + (v - Y) ** 2
     if (d < best) {
       best = d

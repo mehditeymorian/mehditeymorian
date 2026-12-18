@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { FiEdit2, FiRotateCcw } from 'react-icons/fi'
 import { ProjectIntro } from '../components/ProjectIntro'
 import { profile, projects } from '../content/content'
-import { usePrefersReducedMotion } from '../lib/motion'
 import { areaAt, summit, type Point } from '../terrain/geo'
 import { backdrop, paint, position } from '../terrain/map'
-import { makeScene, pick, renderWeather } from '../terrain/mountain'
+import { makeScene, pick } from '../terrain/mountain'
+import { ForecastControls } from './ForecastControls'
 
 const directions: Record<string, Point> = {
   ArrowLeft: [-1, 0],
@@ -20,8 +20,6 @@ export function Damavand() {
   const pin = useRef<HTMLButtonElement>(null)
   const map = useRef<HTMLCanvasElement>(null)
   const copy = useRef<HTMLDivElement>(null)
-  const reduced = usePrefersReducedMotion()
-  const [playing, setPlaying] = useState(!reduced)
   const [point, setPoint] = useState<Point>(summit)
   const [area, setArea] = useState<Point[]>(initialArea)
   const [level, setLevel] = useState(9)
@@ -30,9 +28,7 @@ export function Damavand() {
   const [scale, setScale] = useState(0)
   const [frame, setFrame] = useState<ReturnType<typeof backdrop>>()
   const [scene, setScene] = useState<ReturnType<typeof makeScene>>()
-  const clock = useRef(0)
   const [visible, setVisible] = useState(true)
-  useEffect(() => setPlaying(!reduced), [reduced])
 
   useEffect(() => {
     const ridge = terrain.current!,
@@ -55,25 +51,6 @@ export function Damavand() {
       scheme.removeEventListener('change', resize)
     }
   }, [])
-
-  useEffect(() => {
-    if (!scene) return
-    const marker = pin.current!
-    renderWeather(scene, point, clock.current, marker)
-    if (!playing || !visible) return
-    let last = performance.now(),
-      raf = 0
-    function tick(now: number) {
-      if (now - last >= 50) {
-        clock.current += Math.min(0.1, (now - last) / 1000) * 0.72
-        last = now
-        renderWeather(scene!, point, clock.current, marker)
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [scene, point, visible, playing])
 
   useEffect(() => {
     if (frame) setInfo(paint(frame, point, area, level))
@@ -133,18 +110,19 @@ export function Damavand() {
           id="mt-ridge"
           ref={terrain}
           role="img"
-          aria-label="Mount Damavand terrain with a simulated temperature field"
+          aria-label="Mount Damavand terrain with an elevation-adjusted temperature forecast"
           {...pointEvents}
         />
         <button
           id="mt-pin"
           type="button"
           ref={pin}
+          aria-describedby="mt-reading"
           aria-label="Move the point on Damavand by dragging or using the arrow keys"
           {...pointEvents}
           onKeyDown={keyDown}
         >
-          <span />
+          <span id="mt-reading" />
         </button>
         <div className="mt-copy" ref={copy}>
           <div className="mt-meta">{profile.role}</div>
@@ -154,25 +132,7 @@ export function Damavand() {
           </h1>
           <p>{profile.tagline}</p>
         </div>
-        <div className="mt-weather">
-          <button
-            id="mt-play"
-            type="button"
-            aria-label={playing ? 'Pause temperature animation' : 'Play temperature animation'}
-            onClick={() => setPlaying((v) => !v)}
-          >
-            <span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
-          </button>
-          <div>
-            <strong>Damavand</strong>
-            <small>Simulated °C</small>
-          </div>
-          <div className="mt-ramp">
-            <span>−16</span>
-            <span>0</span>
-            <span>16</span>
-          </div>
-        </div>
+        <ForecastControls scene={scene} point={point} pin={pin} visible={visible} />
       </div>
       <section className="mt-feature" id="work" aria-label="H3 Viewer">
         <ProjectIntro project={projects[0]}>
