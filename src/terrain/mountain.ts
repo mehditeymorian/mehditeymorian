@@ -1,189 +1,148 @@
 import { prepare } from './canvas'
-import { altitude, clamp, type Point } from './geo'
+import { altitude, clamp, grid, summit, type Point } from './geo'
 import { temperatureField, type Forecast } from './forecast'
+import { mix, summitHeight, type Camera } from './camera'
+import { drawOverlay, type Overlay } from './map'
 
-export function makeScene(terrain: HTMLCanvasElement) {
-  const s = prepare(terrain)
-  if (!s) return
-  const {
-      w,
-      h,
-      colors: [, , , , paper],
-    } = s,
-    narrow = w < 621
-  const project = (x: number, y: number): Point => {
-    const z = altitude(x, y),
-      d = (y - 68) / 128
-    return [
-      w *
-        ((narrow ? 0.51 : 0.722) +
-          (x - 57) * (narrow ? 0.011 : 0.0087) * (1 + d * 0.45) +
-          d * 0.13),
-      h * (0.175 + (5594 - z) * 0.000193 + d * 0.55),
-    ]
+const heights = Float32Array.from(grid.flat())
+// Northwest light emphasizes the ridges even when the air temperature is uniform.
+const shade = heights.map((_, k) => {
+  const x = k % 128,
+    y = Math.floor(k / 128)
+  const dx = (grid[y][Math.min(127, x + 1)] - grid[y][Math.max(x - 1, 0)]) / 152
+  const dy = (grid[Math.min(127, y + 1)][x] - grid[Math.max(y - 1, 0)][x]) / 152
+  return clamp((0.88 + 0.53 * dx + 0.23 * dy) / Math.hypot(1, dx, dy), 0.19, 1)
+})
+
+export function makeScene(canvas: HTMLCanvasElement) {
+  const surface = prepare(canvas)
+  if (!surface) return
+  return {
+    ...surface,
+    temperature: new Float32Array(heights.length),
+    column: new Float32Array(128),
+    light: new Float32Array(128),
+    thermal: new Float32Array(128),
   }
-  const img = document.createElement('canvas'),
-    mesh = document.createElement('canvas')
-  const W = (img.width = Math.round(Math.min(w, 560))),
-    H = (img.height = Math.round((h * W) / w))
-  const buff = img.getContext('2d')!,
-    texture = buff.createImageData(W, H),
-    pix = texture.data
-  const xx = new Float32Array(W * H),
-    yy = new Float32Array(W * H),
-    zz = new Float32Array(W * H),
-    live: number[] = []
-  mesh.width = terrain.width
-  mesh.height = terrain.height
-  const m = mesh.getContext('2d')!
-  m.scale(mesh.width / w, mesh.height / h)
-  const V = (x: number, y: number) => {
-    const [u, v] = project(x, y)
-    return [(u * W) / w, (v * H) / h, x, y]
-  }
-  // Rasterize the mesh once. Each visible pixel retains its terrain position for picking and weather.
-  function tri(a: number[], b: number[], c: number[]) {
-    const i = b[0] - a[0],
-      j = c[0] - a[0],
-      k = b[1] - a[1],
-      l = c[1] - a[1],
-      det = i * l - j * k
-    if (Math.abs(det) < 0.00001) return
-    const left = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))),
-      right = Math.min(W - 1, Math.ceil(Math.max(a[0], b[0], c[0])))
-    const top = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))),
-      bottom = Math.min(H - 1, Math.ceil(Math.max(a[1], b[1], c[1])))
-    for (let v = top; v <= bottom; v++)
-      for (let u = left; u <= right; u++) {
-        const rx = u - a[0],
-          ry = v - a[1],
-          q = (rx * l - ry * j) / det,
-          r = (ry * i - rx * k) / det
-        if (q < 0 || r < 0 || q + r > 1) continue
-        const at = v * W + u
-        xx[at] = a[2] + (b[2] - a[2]) * q + (c[2] - a[2]) * r
-        yy[at] = a[3] + (b[3] - a[3]) * q + (c[3] - a[3]) * r
-        zz[at] = altitude(xx[at], yy[at])
-      }
-  }
-  for (let y = 0; y < 126; y += 2) {
-    const upper = [],
-      lower = []
-    for (let x = 0; x <= 126; x += 2) {
-      upper.push(V(x, y))
-      lower.push(V(x, y + 2))
-    }
-    for (let i = 0; i < 63; i++) {
-      tri(upper[i], upper[i + 1], lower[i])
-      tri(lower[i], upper[i + 1], lower[i + 1])
-    }
-    m.globalCompositeOperation = 'destination-out'
-    m.beginPath()
-    for (const p of upper) m.lineTo((p[0] * w) / W, (p[1] * h) / H)
-    m.lineTo(w * 2, h * 2)
-    m.lineTo(-w, h * 2)
-    m.closePath()
-    m.fill()
-    m.globalCompositeOperation = 'source-over'
-    m.strokeStyle = paper
-    m.lineWidth = 0.85
-    m.beginPath()
-    for (let j = 0; j < 63; j++) {
-      const a = upper[j],
-        b = upper[j + 1],
-        c = lower[j]
-      m.moveTo((a[0] * w) / W, (a[1] * h) / H)
-      m.lineTo((b[0] * w) / W, (b[1] * h) / H)
-      m.lineTo((c[0] * w) / W, (c[1] * h) / H)
-      m.lineTo((a[0] * w) / W, (a[1] * h) / H)
-    }
-    m.stroke()
-  }
-  const ramp = document.createElement('canvas')
-  ramp.width = 256
-  ramp.height = 1
-  const rc = ramp.getContext('2d')!,
-    grad = rc.createLinearGradient(0, 0, 255, 0),
-    probe = document.createElement('span')
-  terrain.parentElement!.append(probe)
-  ;['blue', 'cool', 'sea', 'sun', 'hot'].forEach((key, i) => {
-    probe.style.color = 'var(--' + key + ')'
-    grad.addColorStop(i / 4, getComputedStyle(probe).color)
-  })
-  probe.remove()
-  rc.fillStyle = grad
-  rc.fillRect(0, 0, 256, 1)
-  const lut = rc.getImageData(0, 0, 256, 1).data
-  for (let k = 0; k < zz.length; k++) if (zz[k] > 0) live.push(k)
-  return { ...s, W, H, live, xx, yy, zz, buff, texture, pix, lut, img, mesh, project }
 }
 export type Scene = NonNullable<ReturnType<typeof makeScene>>
+
+function drawTerrain(scene: Scene, view: Camera, forecast: Forecast | null) {
+  const { ctx, img, off, texture, lut, night, temperature, column, light, thermal } = scene
+  const { w, h, cx, cy, scale, depth, lift, t } = view
+  const { width, height, data: pixels } = texture
+  const fy = height / h,
+    dy = depth * fy,
+    dz = lift * fy,
+    anchor = cy * fy
+  const [low, high] = forecast?.scale ?? [0, 1]
+  const step = 255 / (high - low)
+  pixels.fill(0)
+  // The camera tilts around X. Rasterize each column front to back so only
+  // visible portions of each slope paint the sky or the more distant terrain.
+  for (let col = 0; col < width; col++) {
+    const x = clamp(summit[0] + (((col + 0.5) * w) / width - cx) / scale, 0, 126.9999)
+    const ix = Math.floor(x),
+      u = x - ix
+    for (let y = 0, k = ix; y < 128; y++, k += 128) {
+      column[y] = mix(heights[k], heights[k + 1], u)
+      light[y] = mix(shade[k], shade[k + 1], u)
+      thermal[y] = mix(temperature[k], temperature[k + 1], u)
+    }
+    let bottom = height
+    for (let y = 126; y >= 0; y--) {
+      const a = anchor + (y - summit[1]) * dy + (summitHeight - column[y]) * dz
+      const b = anchor + (y + 1 - summit[1]) * dy + (summitHeight - column[y + 1]) * dz
+      if (a >= bottom || a >= b) continue
+      const start = Math.max(0, Math.ceil(a)),
+        inv = 1 / (b - a)
+      const haze = night ? 0 : Math.max(0, (67 - y) * 0.0028) * (1 - t) + 0.03
+      for (let row = start; row < bottom; row++) {
+        const f = Math.min(1, (row - a) * inv)
+        const z = mix(column[y], column[y + 1], f)
+        const intensity = mix(light[y], light[y + 1], f)
+        const g = (row * width + col) * 4
+        const fract = z * 0.01 - Math.floor(z * 0.01)
+        const contour = 1 - Math.min(1, Math.min(fract, 1 - fract) * 22)
+        const l = (0.64 + 0.42 * intensity - contour * (0.1 + 0.12 * t)) * (night ? 0.84 : 1)
+        if (forecast) {
+          const value = mix(thermal[y], thermal[y + 1], f)
+          const idx = clamp(Math.round((value - low) * step), 0, 255) * 4
+          pixels[g] = mix(lut[idx] * l, 246, haze)
+          pixels[g + 1] = mix(lut[idx + 1] * l, 250, haze)
+          pixels[g + 2] = mix(lut[idx + 2] * l, 245, haze)
+        } else {
+          // No forecast yet or offline. Use neutral shaded relief only.
+          pixels[g] = pixels[g + 1] = pixels[g + 2] = (night ? 112 : 186) * l
+        }
+        pixels[g + 3] = 255
+      }
+      bottom = start
+      if (!bottom) break
+    }
+  }
+  off.putImageData(texture, 0, 0)
+  ctx.clearRect(0, 0, w, h)
+  ctx.drawImage(img, 0, 0, w, h)
+}
+
+function drawMesh(scene: Scene, view: Camera) {
+  const { ctx, paper } = scene
+  const { project, t, gridOpacity } = view
+  if (gridOpacity === 1) return
+  ctx.save()
+  ctx.strokeStyle = paper
+  ctx.lineWidth = 0.68
+  ctx.globalAlpha = (0.36 - 0.1 * t) * (1 - gridOpacity)
+  ctx.beginPath()
+  const horizon = new Float32Array(128).fill(view.h + 1000)
+  let prevRow: Point[] = []
+  for (let y = 126; y >= 0; y -= 2) {
+    const current: Point[] = []
+    for (let x = 0; x <= 126; x += 2) {
+      const p = project(x, y)
+      if (p[1] > horizon[x]) continue
+      horizon[x] = p[1]
+      current[x] = p
+      for (const q of [prevRow[x], prevRow[x - 2], current[x - 2]])
+        if (q) {
+          ctx.moveTo(...p)
+          ctx.lineTo(...q)
+        }
+    }
+    prevRow = current
+  }
+  ctx.stroke()
+  ctx.restore()
+}
+
 export function renderWeather(
   scene: Scene,
+  view: Camera,
+  overlay: Overlay,
   center: Point,
   forecast: Forecast | null,
   minute: number,
   pin: HTMLButtonElement,
 ) {
-  const { ctx: c, w, h, live, xx, yy, zz, buff, texture, pix, lut, img, mesh, project } = scene
   const at = forecast ? temperatureField(forecast, minute) : null
-  if (at && forecast) {
-    const [low, high] = forecast.scale
-    const step = 255 / (high - low)
-    for (const p of live) {
-      const value = at(xx[p], yy[p], zz[p])
-      const idx = 4 * clamp(Math.round((value - low) * step), 0, 255)
-      pix[p * 4] = lut[idx]
-      pix[p * 4 + 1] = lut[idx + 1]
-      pix[p * 4 + 2] = lut[idx + 2]
-      pix[p * 4 + 3] = Math.round(222 + 17 * Math.cos(value * 1.57))
-    }
-  } else {
-    // Show monochrome relief without implying weather data while offline.
-    for (const p of live) {
-      pix[p * 4] = pix[p * 4 + 1] = pix[p * 4 + 2] = 128
-      pix[p * 4 + 3] = Math.round(34 + (125 * (zz[p] - 1500)) / 4200)
-    }
-  }
-  buff.putImageData(texture, 0, 0)
-  c.clearRect(0, 0, w, h)
-  c.globalAlpha = 0.95
-  c.drawImage(img, 0, 0, w, h)
-  c.globalAlpha = 0.52
-  c.drawImage(mesh, 0, 0, w, h)
-  c.globalAlpha = 1
-  const [u, v] = project(...center),
-    z = altitude(...center)
-  pin.style.left = u + 'px'
-  pin.style.top = v + c.canvas.offsetTop + 'px'
-  const tip = pin.firstElementChild as HTMLElement,
-    offset = clamp(u, 66, w - 66) - u
-  tip.style.transform = 'translateX(' + offset + 'px)'
-  tip.style.setProperty('--stem', 'calc(50% - ' + offset + 'px)')
+  if (at)
+    for (let y = 0; y < 128; y++)
+      for (let x = 0; x < 128; x++) scene.temperature[y * 128 + x] = at(x, y, grid[y][x])
+  drawTerrain(scene, view, forecast)
+  drawMesh(scene, view)
+  drawOverlay(scene.ctx, view, overlay, scene.ink, scene.paper)
+  const [x, y] = view.project(...center)
+  const z = altitude(...center)
+  pin.style.left = x + 'px'
+  pin.style.top = y + 'px'
+  const tip = pin.firstElementChild as HTMLElement
+  const shift = clamp(x, 68, view.w - 68) - x
+  tip.style.transform = 'translateX(' + shift + 'px)'
+  tip.style.setProperty('--stem', 'calc(50% - ' + shift + 'px)')
   const label =
     Math.round(z).toLocaleString('en-US') +
     ' m' +
     (at ? ' · ' + at(...center, z).toFixed(1) + '°C' : '')
   if (tip.textContent !== label) tip.textContent = label
-}
-
-export function pick(scene: Scene, e: { clientX: number; clientY: number }): Point | undefined {
-  const { W, H, live, xx, yy, w, h } = scene,
-    r = scene.ctx.canvas.getBoundingClientRect()
-  const X = (clamp(e.clientX - r.left, w < 621 ? 14 : w * 0.44, w - 12) * W) / w,
-    Y = (clamp(e.clientY - r.top, 0, h - 97) * H) / h
-  let best = Infinity,
-    at = -1
-  for (const p of live) {
-    const u = p % W,
-      v = Math.floor(p / W)
-    if (v > ((h - 96) * H) / h || u < (w < 621 ? 0.04 : 0.44) * W) continue
-    const d = (u - X) ** 2 + (v - Y) ** 2
-    if (d < best) {
-      best = d
-      at = p
-      if (d < 0.4) break
-    }
-  }
-  if (at >= 0) return [clamp(xx[at], 1, 125), clamp(yy[at], 1, 125)]
 }

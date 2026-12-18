@@ -3,6 +3,8 @@ import { FiPause, FiPlay, FiRefreshCw } from 'react-icons/fi'
 import { usePrefersReducedMotion } from '../lib/motion'
 import { duration } from '../terrain/forecast'
 import { useForecast } from '../terrain/useForecast'
+import type { Camera } from '../terrain/camera'
+import type { Overlay } from '../terrain/map'
 import { renderWeather, type Scene } from '../terrain/mountain'
 import type { Point } from '../terrain/geo'
 
@@ -16,12 +18,14 @@ const localTime = new Intl.DateTimeFormat('en-GB', {
 
 type Props = {
   scene: Scene | undefined
+  view: Camera | undefined
+  overlay: Overlay
   point: Point
   pin: RefObject<HTMLButtonElement>
   visible: boolean
 }
 
-export function ForecastControls({ scene, point, pin, visible }: Props) {
+export function ForecastControls({ scene, view, overlay, point, pin, visible }: Props) {
   const { forecast, status, retry } = useForecast()
   const reduced = usePrefersReducedMotion()
   const [playing, setPlaying] = useState(!reduced)
@@ -33,7 +37,7 @@ export function ForecastControls({ scene, point, pin, visible }: Props) {
     let last = performance.now(),
       raf = 0
     function tick(now: number) {
-      if (now - last >= 50) {
+      if (now - last >= 67) {
         // One forecast hour per 1.5 seconds, with a brief hold at either end.
         progress.current += Math.min(150, now - last) / 25
         last = now
@@ -47,8 +51,9 @@ export function ForecastControls({ scene, point, pin, visible }: Props) {
   }, [forecast, playing, visible, scene])
 
   useEffect(() => {
-    if (scene && pin.current) renderWeather(scene, point, forecast, minute, pin.current)
-  }, [scene, point, forecast, minute, pin])
+    if (scene && view && visible && pin.current)
+      renderWeather(scene, view, overlay, point, forecast, minute, pin.current)
+  }, [scene, view, overlay, point, forecast, minute, pin, visible])
 
   if (!forecast)
     return (

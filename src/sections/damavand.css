@@ -1,0 +1,404 @@
+.mt-page {
+  --blue: light-dark(#4e57c2, #848bff);
+  --cool: light-dark(#299ed2, #44c5fa);
+  --sea: light-dark(#12b9a2, #39deb1);
+  --sun: light-dark(#f6cf57, #ffdb72);
+  --hot: light-dark(#ef6542, #ff7950);
+}
+
+.mt-track {
+  --travel: 90svh;
+  position: relative;
+}
+.mt-track::after {
+  content: '';
+  display: block;
+  height: calc(var(--travel) + 25svh);
+}
+#work {
+  position: absolute;
+  top: var(--travel);
+  height: 1px;
+  width: 1px;
+  pointer-events: none;
+}
+.mt-hero {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: clip;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 420px;
+  --edge: clamp(16px, 3cqw, 36px);
+  --inset: clamp(18px, 5.3cqw, 105px);
+}
+.mt-page .mt-hero header {
+  position: relative;
+  z-index: 4;
+  padding: 0 var(--inset);
+  height: clamp(65px, 8cqw, 88px);
+}
+#mt-ridge,
+.mt-light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: -1;
+}
+#mt-ridge {
+  cursor: crosshair;
+  z-index: -2;
+}
+.mt-light {
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--paper) 94%, transparent), transparent 25%),
+    radial-gradient(
+      ellipse 52% 56% at 9% 37%,
+      color-mix(in srgb, var(--paper) 92%, transparent),
+      transparent 90%
+    );
+}
+.mt-copy,
+.mt-grid-tools {
+  position: absolute;
+  top: 19%;
+  left: var(--inset);
+  font: 500 clamp(11px, 1.3cqw, 14px) / 1.35 var(--mono);
+}
+.mt-copy {
+  pointer-events: none;
+}
+.mt-copy .mt-meta {
+  font: inherit;
+}
+.mt-hero .mt-copy h1,
+.mt-hero .mt-grid-tools h2 {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+.mt-copy h1 {
+  font-size: clamp(50px, min(8.35cqw, 13.4dvh), 106px);
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+}
+.mt-copy p {
+  font-size: clamp(14px, 1.8cqw, 19px);
+  line-height: 1.44;
+  max-width: min(39cqw, 355px);
+  text-wrap: pretty;
+}
+.mt-grid-tools {
+  top: 20%;
+  z-index: 3;
+}
+.mt-grid-tools .mt-source {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--mint);
+}
+.mt-grid-tools h2 {
+  font-size: clamp(32px, 5cqw, 62px);
+  letter-spacing: -0.06em;
+  margin: 0 0 16px;
+}
+.mt-resolution,
+.mt-resolution > div,
+.mt-draw {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 12px var(--mono);
+}
+.mt-resolution span {
+  margin-right: 5px;
+}
+.mt-draw {
+  margin: 8px 0 10px;
+}
+.mt-draw svg {
+  width: 15px;
+  height: 15px;
+}
+.mt-probe {
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+}
+.mt-bottom {
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  position: absolute;
+  bottom: var(--edge);
+  left: var(--inset);
+  right: var(--inset);
+  gap: 10px;
+  pointer-events: none;
+}
+.mt-bottom > * {
+  pointer-events: auto;
+}
+.mt-view-actions {
+  display: flex;
+  gap: 6px;
+}
+.mt-explore {
+  border: 0;
+  border-radius: 8px;
+  padding: 0 14px;
+  min-height: 44px;
+  font-size: 12px;
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.mt-page .mt-credit {
+  position: absolute;
+  bottom: -19px;
+  left: 0;
+  font: 400 10px var(--mono);
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+#mt-pin {
+  position: absolute;
+  background: transparent;
+  border: none;
+  height: 44px;
+  width: 44px;
+  padding: 0;
+  min-width: 0;
+  z-index: 2;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+}
+#mt-pin:active {
+  cursor: grabbing;
+}
+#mt-pin:before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 100%;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--paper) 60%, transparent);
+}
+#mt-pin span {
+  position: absolute;
+  bottom: 39px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 5px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  font: 500 11px var(--mono);
+  letter-spacing: -0.3px;
+}
+#mt-pin span:after {
+  content: '';
+  position: absolute;
+  height: 11px;
+  width: 1px;
+  left: var(--stem, 50%);
+  top: 100%;
+  background: var(--ink);
+}
+.mt-weather {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 5px 11px 5px 5px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 11px/1.35 var(--mono);
+  z-index: 5;
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.mt-forecast {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 0 12px;
+  padding: 6px 12px 0 6px;
+}
+.mt-forecast strong,
+.mt-forecast time {
+  display: block;
+  white-space: nowrap;
+}
+.mt-forecast time {
+  color: var(--soft);
+  margin-top: 3px;
+}
+.mt-forecast input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  height: 24px;
+  cursor: pointer;
+  accent-color: var(--mint);
+}
+.mt-forecast small {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  right: 0;
+  background: var(--paper);
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+.mt-key {
+  text-align: right;
+  font-size: 10px;
+}
+.mt-key a {
+  color: var(--mint);
+}
+.mt-key .mt-ramp {
+  min-width: 90px;
+}
+@container (max-width: 400px) {
+  .mt-forecast {
+    font-size: 10px;
+    column-gap: 6px;
+    padding-right: 7px;
+  }
+}
+.mt-weather button {
+  border: 0;
+  background: var(--map);
+  font-size: 16px;
+}
+.mt-ramp {
+  width: clamp(84px, 11cqw, 124px);
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  position: relative;
+  padding-top: 10px;
+}
+.mt-ramp:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--blue), var(--cool), var(--sea), var(--sun), var(--hot));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-track {
+    --travel: 40svh;
+  }
+}
+@container (max-width:960px) {
+  .mt-bottom {
+    bottom: 25px;
+  }
+  .mt-grid-tools h2 {
+    font-size: clamp(33px, 4.7cqw, 46px);
+  }
+}
+@container (max-width:620px) {
+  .mt-hero {
+    min-height: 580px;
+  }
+  .mt-copy {
+    top: 13%;
+  }
+  .mt-copy h1 {
+    font-size: clamp(43px, 11cqw, 61px);
+    margin: 8px 0 12px;
+  }
+  .mt-copy p {
+    max-width: 32ch;
+    font-size: 14px;
+  }
+  .mt-light {
+    background: linear-gradient(
+      to bottom,
+      var(--paper),
+      color-mix(in srgb, var(--paper) 78%, transparent) 28%,
+      transparent 55%
+    );
+  }
+  .mt-grid-tools {
+    top: max(65px, 11%);
+    right: var(--inset);
+  }
+  .mt-grid-tools h2 {
+    font-size: 36px;
+    margin-bottom: 10px;
+  }
+  .mt-draw {
+    position: absolute;
+    top: 32px;
+    right: 0;
+    margin: 0;
+  }
+  .mt-probe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 10px;
+    margin-top: 8px;
+  }
+  .mt-bottom {
+    display: grid;
+    justify-items: start;
+    justify-content: start;
+    gap: 9px;
+  }
+  .mt-explore {
+    font-size: 11px;
+  }
+}
+@container (max-width:390px) {
+  .mt-bottom {
+    left: 10px;
+    right: 10px;
+  }
+  .mt-draw button {
+    padding: 0 6px;
+  }
+  .mt-grid-tools h2 {
+    font-size: 30px;
+  }
+  .mt-probe {
+    font-size: 9px;
+  }
+}
+@media (max-height: 620px) and (min-width: 621px) {
+  .mt-hero {
+    --edge: 24px;
+  }
+  .mt-page .mt-hero header {
+    height: 56px;
+  }
+  .mt-copy,
+  .mt-grid-tools {
+    top: 16%;
+  }
+  .mt-copy h1 {
+    font-size: min(7.5cqw, 13vh);
+    margin: 9px 0;
+  }
+  .mt-copy p {
+    font-size: 15px;
+  }
+  .mt-grid-tools h2 {
+    font-size: 36px;
+    margin-bottom: 9px;
+  }
+}

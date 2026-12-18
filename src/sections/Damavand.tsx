@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
-import { FiEdit2, FiRotateCcw } from 'react-icons/fi'
-import { ProjectIntro } from '../components/ProjectIntro'
+import { useMemo, useRef, useState } from 'react'
+import { FiArrowDown, FiEdit2, FiRotateCcw } from 'react-icons/fi'
+import { SiteHeader } from '../components/SiteHeader'
 import { profile, projects } from '../content/content'
-import { areaAt, summit, type Point } from '../terrain/geo'
-import { backdrop, paint, position } from '../terrain/map'
-import { makeScene, pick } from '../terrain/mountain'
 import { ForecastControls } from './ForecastControls'
+import { areaAt, summit, type Point } from '../terrain/geo'
+import { ease, pick } from '../terrain/camera'
+import { useCamera } from '../terrain/useCamera'
+import { makeOverlay } from '../terrain/map'
+import './damavand.css'
 
 const directions: Record<string, Point> = {
   ArrowLeft: [-1, 0],
@@ -13,106 +15,98 @@ const directions: Record<string, Point> = {
   ArrowDown: [0, 1],
   ArrowUp: [0, -1],
 }
-const initialArea = areaAt(summit)
-
 export function Damavand() {
-  const terrain = useRef<HTMLCanvasElement>(null)
+  const { track, landing, terrain, progress, scene, view, visible, travel } = useCamera()
   const pin = useRef<HTMLButtonElement>(null)
-  const map = useRef<HTMLCanvasElement>(null)
-  const copy = useRef<HTMLDivElement>(null)
   const [point, setPoint] = useState<Point>(summit)
-  const [area, setArea] = useState<Point[]>(initialArea)
+  const [custom, setCustom] = useState<Point[] | null>(null)
   const [level, setLevel] = useState(9)
   const [drawing, setDrawing] = useState(false)
-  const [info, setInfo] = useState<ReturnType<typeof paint>>()
-  const [scale, setScale] = useState(0)
-  const [frame, setFrame] = useState<ReturnType<typeof backdrop>>()
-  const [scene, setScene] = useState<ReturnType<typeof makeScene>>()
-  const [visible, setVisible] = useState(true)
-
-  useEffect(() => {
-    const ridge = terrain.current!,
-      geo = map.current!
-    const scheme = window.matchMedia('(prefers-color-scheme: dark)')
-    function resize() {
-      setScene(makeScene(ridge))
-      const next = backdrop(geo)
-      setFrame(next)
-      if (next) setScale((2 * next.scale * 128) / 15.85)
-    }
-    const observer = new ResizeObserver(resize)
-    for (const node of [ridge, geo, copy.current!]) observer.observe(node)
-    scheme.addEventListener('change', resize)
-    const intersection = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
-    intersection.observe(ridge)
-    return () => {
-      observer.disconnect()
-      intersection.disconnect()
-      scheme.removeEventListener('change', resize)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (frame) setInfo(paint(frame, point, area, level))
-  }, [frame, point, area, level])
-
-  function move(next: Point | undefined) {
-    if (!next) return
-    setPoint(next)
-    setArea(areaAt(next))
-    setDrawing(false)
-  }
-
-  const pointEvents = {
-    onPointerDown(e: React.PointerEvent<HTMLElement>) {
-      if (!e.isPrimary || e.button !== 0 || !scene) return
-      e.currentTarget.setPointerCapture(e.pointerId)
-      if (e.currentTarget === terrain.current) move(pick(scene, e))
-    },
-    onPointerMove(e: React.PointerEvent<HTMLElement>) {
-      if (scene && e.currentTarget.hasPointerCapture(e.pointerId)) move(pick(scene, e))
-    },
-  }
-  function keyDown(e: React.KeyboardEvent) {
-    const dir = directions[e.key]
-    if (!dir || !scene) return
-    e.preventDefault()
-    const [x, y] = scene.project(...point),
-      rect = terrain.current!.getBoundingClientRect()
-    move(pick(scene, { clientX: rect.left + x + dir[0] * 14, clientY: rect.top + y + dir[1] * 14 }))
-  }
-
   const trace = useRef<Point[]>([])
-  function begin(e: React.PointerEvent<HTMLCanvasElement>) {
-    if (!frame || !e.isPrimary || e.button !== 0 || (!drawing && e.pointerType === 'touch')) return
+  const overlay = useMemo(
+    () => makeOverlay(point, custom ?? areaAt(point), level, !!custom),
+    [custom, point, level],
+  )
+  const count = overlay.polygons.length
+  const [lat, lon] = overlay.location
+  const canExplore = progress >= 0.7
+  const toolActive = drawing && canExplore
+
+  function move(next: Point) {
+    setPoint(next)
+    setCustom(null)
+    setDrawing(false)
+    trace.current = []
+  }
+  function position(e: React.PointerEvent) {
+    const rect = terrain.current!.getBoundingClientRect()
+    return pick(view!, e.clientX - rect.left, e.clientY - rect.top)
+  }
+  // Touch browsers implicitly capture swipes. Only the handle and the
+  // explicit drawing mode should turn those gestures into map edits.
+  function canDrag(e: React.PointerEvent<HTMLElement>) {
+    return (
+      e.isPrimary && (e.pointerType !== 'touch' || e.currentTarget === pin.current || toolActive)
+    )
+  }
+  function begin(e: React.PointerEvent<HTMLElement>) {
+    if (!view || !canDrag(e) || e.button !== 0) return
+    const p = position(e)
+    if (
+      e.currentTarget !== pin.current &&
+      view.project(...p)[1] > e.clientY - e.currentTarget.getBoundingClientRect().top + 3
+    )
+      return
     e.currentTarget.setPointerCapture(e.pointerId)
-    trace.current = [position(frame, e.nativeEvent)]
+    if (e.currentTarget === pin.current) return
+    if (toolActive) trace.current = [p]
+    else move(p)
   }
-  function extend(e: React.PointerEvent<HTMLCanvasElement>) {
-    if (!frame || !e.isPrimary || !e.currentTarget.hasPointerCapture(e.pointerId)) return
-    const p = position(frame, e.nativeEvent),
-      q = trace.current[trace.current.length - 1]
-    if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.6) return
+  function drag(e: React.PointerEvent<HTMLElement>) {
+    if (!view || !canDrag(e) || !e.currentTarget.hasPointerCapture(e.pointerId)) return
+    const p = position(e)
+    if (!trace.current.length) {
+      move(p)
+      return
+    }
+    const q = trace.current[trace.current.length - 1]
+    if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.6) return
     trace.current.push(p)
-    if (trace.current.length > 2) setArea([...trace.current])
+    if (trace.current.length > 2) setCustom([...trace.current])
   }
-  function finish(e: React.PointerEvent<HTMLCanvasElement>) {
-    if (!e.isPrimary || !trace.current.length) return
-    if (trace.current.length <= 2) setArea(areaAt(trace.current[0], 0.62))
+  function finish() {
+    if (!trace.current.length) return
+    if (trace.current.length <= 2) setCustom(areaAt(trace.current[0], 0.62))
     trace.current = []
     setDrawing(false)
   }
+  function keyDown(e: React.KeyboardEvent) {
+    const dir = directions[e.key]
+    if (!dir || !view) return
+    e.preventDefault()
+    const [x, y] = view.project(...point)
+    move(pick(view, x + dir[0] * 14, y + dir[1] * 14))
+  }
+  const pointEvents = { onPointerDown: begin, onPointerMove: drag }
 
   return (
-    <>
+    <section ref={track} className="mt-track" aria-label="Mount Damavand">
+      <div ref={landing} id="work" aria-hidden="true" />
       <div className="mt-hero">
+        <SiteHeader />
         <canvas
           id="mt-ridge"
           ref={terrain}
           role="img"
-          aria-label="Mount Damavand terrain with an elevation-adjusted temperature forecast"
+          aria-label="Mount Damavand terrain with an elevation-adjusted temperature forecast and H3 cells"
+          style={{ touchAction: toolActive ? 'none' : 'pan-y pinch-zoom' }}
+          onPointerUp={finish}
+          onPointerCancel={() => {
+            trace.current = []
+          }}
           {...pointEvents}
         />
+        <div className="mt-light" />
         <button
           id="mt-pin"
           type="button"
@@ -124,7 +118,14 @@ export function Damavand() {
         >
           <span id="mt-reading" />
         </button>
-        <div className="mt-copy" ref={copy}>
+
+        <div
+          className="mt-copy"
+          style={{
+            opacity: 1 - ease(progress / 0.47),
+            transform: 'translateY(' + -90 * ease(progress) + 'px)',
+          }}
+        >
           <div className="mt-meta">{profile.role}</div>
           <h1>
             {profile.name.split(' ')[0]}
@@ -132,10 +133,21 @@ export function Damavand() {
           </h1>
           <p>{profile.tagline}</p>
         </div>
-        <ForecastControls scene={scene} point={point} pin={pin} visible={visible} />
-      </div>
-      <section className="mt-feature" id="work" aria-label="H3 Viewer">
-        <ProjectIntro project={projects[0]}>
+
+        <div
+          className="mt-grid-tools"
+          hidden={!canExplore}
+          style={{
+            opacity: ease((progress - 0.65) / 0.32),
+            transform: 'translateY(' + 28 * (1 - ease((progress - 0.65) / 0.35)) + 'px)',
+          }}
+        >
+          <a className="mt-source" href={projects[0].url} target="_blank" rel="noopener">
+            {projects[0].name} ↗
+          </a>
+          <h2 aria-live="polite">
+            {count.toLocaleString()} {count === 1 ? 'cell' : 'cells'}
+          </h2>
           <div className="mt-resolution" role="group" aria-label="H3 resolution">
             <span>Resolution</span>
             <div>
@@ -151,27 +163,10 @@ export function Damavand() {
               ))}
             </div>
           </div>
-        </ProjectIntro>
-        <div className="mt-map-wrap">
-          <canvas
-            id="mt-geo"
-            ref={map}
-            role="img"
-            aria-label="Topographic map of Mount Damavand with H3 cells selected by their centers. Drag to draw an area."
-            style={{ touchAction: drawing ? 'none' : 'pan-y' }}
-            onPointerDown={begin}
-            onPointerMove={extend}
-            onPointerUp={finish}
-            onPointerCancel={() => {
-              trace.current = []
-            }}
-          />
-          <div className="mt-map-row">
-            <output aria-live="polite">
-              {info && info.count.toLocaleString() + (info.count === 1 ? ' cell' : ' cells')}
-            </output>
-            <button type="button" aria-pressed={drawing} onClick={() => setDrawing((v) => !v)}>
-              <FiEdit2 aria-hidden /> Draw
+
+          <div className="mt-draw">
+            <button type="button" aria-pressed={toolActive} onClick={() => setDrawing(!drawing)}>
+              <FiEdit2 aria-hidden /> {toolActive ? 'Cancel' : 'Draw'}
             </button>
             <button
               type="button"
@@ -181,24 +176,52 @@ export function Damavand() {
               <FiRotateCcw aria-hidden />
             </button>
           </div>
-          <div className="mt-scale">
-            <span style={{ width: scale }}>2 km</span>
-            <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">
-              Mapzen Terrain Tiles
-            </a>
+          <div className="mt-probe" aria-live="polite">
+            <span>
+              {lat.toFixed(4)}° N {lon.toFixed(4)}° E
+            </span>
+            <span>H3 {overlay.cell}</span>
           </div>
         </div>
-        <div className="mt-probe" aria-live="polite">
-          {info && (
-            <>
-              <span>
-                {info.location[0].toFixed(4)}° N {info.location[1].toFixed(4)}° E
-              </span>
-              <span>H3 {info.cell}</span>
-            </>
-          )}
+        <div className="mt-bottom">
+          <div className="mt-view-actions">
+            <button type="button" className="mt-explore" onClick={travel}>
+              <FiArrowDown
+                size={19}
+                style={{ transform: 'rotate(' + ease(progress) * 180 + 'deg)' }}
+                aria-hidden
+              />
+              {progress >= 0.55 ? 'Back to side view' : 'Scroll to explore'}
+            </button>
+            {point !== summit && !canExplore && (
+              <button
+                type="button"
+                className="mt-explore"
+                aria-label="Return pin to summit"
+                onClick={() => move(summit)}
+              >
+                <FiRotateCcw aria-hidden />
+              </button>
+            )}
+          </div>
+          <a
+            className="mt-credit"
+            href="https://registry.opendata.aws/terrain-tiles/"
+            target="_blank"
+            rel="noopener"
+          >
+            Mapzen Terrain Tiles
+          </a>
+          <ForecastControls
+            scene={scene}
+            view={view}
+            overlay={overlay}
+            point={point}
+            pin={pin}
+            visible={visible}
+          />
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   )
 }
