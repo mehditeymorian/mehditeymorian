@@ -1,0 +1,108 @@
+[
+  {
+    "name": "Method",
+    "areas": [
+      "Problem solving and design method",
+      "System catalogue",
+      "Problem atlas"
+    ],
+    "question": "How do you turn a vague problem into a design you can test?"
+  },
+  {
+    "name": "Purpose",
+    "areas": [
+      "Product, business and economics",
+      "People, teams and leadership",
+      "Law, ethics and governance"
+    ],
+    "question": "Who benefits from the system, and what are the trade-offs?"
+  },
+  {
+    "name": "Experience",
+    "areas": [
+      "Experience and interface design",
+      "Web client engineering",
+      "Mobile and desktop engineering",
+      "Embedded, IoT and robotics",
+      "Graphics, media, games and simulation"
+    ],
+    "question": "How do people experience the system across devices?"
+  },
+  {
+    "name": "Shape",
+    "areas": [
+      "Code and design craft",
+      "Software architecture",
+      "Domain and data modeling",
+      "APIs, contracts and integration",
+      "Application building blocks"
+    ],
+    "question": "Where should the boundaries between components go?"
+  },
+  {
+    "name": "Data",
+    "areas": [
+      "Databases",
+      "Storage systems",
+      "Caching",
+      "Messaging, streams and workflows",
+      "Data engineering and analytics"
+    ],
+    "question": "How do you store, move and retrieve data reliably?"
+  },
+  {
+    "name": "Intelligence",
+    "areas": [
+      "Search and recommendation",
+      "Machine learning systems",
+      "LLM applications and agents"
+    ],
+    "question": "When can a system learn from the data it collects?"
+  },
+  {
+    "name": "Distribution",
+    "areas": [
+      "Distributed systems",
+      "Scalability and performance",
+      "Reliability and resilience",
+      "Networking"
+    ],
+    "question": "What happens when one machine becomes a thousand?"
+  },
+  {
+    "name": "Operation",
+    "areas": [
+      "Cloud, infrastructure and platform",
+      "Delivery and release",
+      "Observability and operations"
+    ],
+    "question": "How do you deploy changes and understand what happens in production?"
+  },
+  {
+    "name": "Assurance",
+    "areas": [
+      "Security",
+      "Testing and correctness"
+    ],
+    "question": "How do you know the system behaves as intended?"
+  },
+  {
+    "name": "Machine",
+    "areas": [
+      "Concurrency and parallelism",
+      "Languages, compilers and runtimes",
+      "Operating systems",
+      "Computer architecture and hardware"
+    ],
+    "question": "What happens between a line of code and the processor?"
+  },
+  {
+    "name": "Bedrock",
+    "areas": [
+      "Algorithms and data structures",
+      "Mathematics and theory",
+      "Limits, open problems and frontiers"
+    ],
+    "question": "What can an algorithm do, and where are its limits?"
+  }
+]

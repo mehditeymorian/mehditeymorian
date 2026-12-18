@@ -3,56 +3,101 @@
     "name": "Mehdi Teymorian",
     "initials": "MT",
     "title": "Senior Software Engineer · Backend & Distributed Systems",
-    "focus": "backend & distributed systems",
-    "tools": "Go · Kafka · Kubernetes",
-    "based": "Iran",
-    "status": "on the move",
-    "tagline": "An engineer who reads the terrain — of systems, and of mountains.",
-    "openToWork": true
-  },
-  "about": {
-    "prose": [
-      "I build backend systems in Go — event pipelines, distributed services, and the brokers and data stores underneath them. I care most about data correctness and systems that stay calm when everything is on fire. I mentor engineers across teams and carry the pager for what we ship."
-    ],
-    "personal": "Off the clock I'm usually moving — running, a trail, a camera — carrying the same love of math and old questions up the mountain."
+    "role": "Software engineer",
+    "tagline": "I like building complex systems and finding simple ways to explain them."
   },
   "projects": [
-    { "slug": "euler", "name": "Euler", "blurb": "A Euler graph generator for Go struct models.", "tags": ["Go"], "url": "https://github.com/mehditeymorian/euler", "featured": false },
-    { "slug": "etefagh", "name": "Etefagh", "blurb": "An event pub/sub service over NATS Streaming, with Redis-cached publish state and MongoDB storage.", "tags": ["Go", "NATS"], "url": "https://github.com/mehditeymorian/Etefagh", "featured": true },
-    { "slug": "koi", "name": "KOI", "blurb": "A lightweight worker manager for orchestrating concurrent jobs in Go.", "tags": ["Go", "Concurrency"], "url": "https://github.com/mehditeymorian/koi", "featured": true },
-    { "slug": "othello-ddqn", "name": "Othello · Double DQN", "blurb": "A reinforcement-learning agent for Othello, benchmarked against earlier Minimax work.", "tags": ["Python", "PyTorch"], "url": "https://github.com/mehditeymorian/othello-intelligent-agent", "featured": true },
-    { "slug": "worksync", "name": "WorkSync", "blurb": "Synchronised scheduling across distributed workers, backed by MySQL.", "tags": ["Go", "Distributed"], "url": "https://github.com/mehditeymorian/worksync", "featured": false },
-    { "slug": "ratelimit", "name": "RateLimit", "blurb": "A distributed sliding-window rate limiter on Redis: atomic Lua evaluation across replicas, retry timing, Redis Cluster support.", "tags": ["Go", "Redis", "Lua"], "url": "https://github.com/mehditeymorian/ratelimit", "featured": true },
-    { "slug": "webrtc-video-call", "name": "WebRTC Video Call", "blurb": "Group video calling over WebRTC with a minimal signalling backend.", "tags": ["Go", "WebRTC"], "url": "https://github.com/mehditeymorian/webrtc-video-call", "featured": false },
-    { "slug": "othello-game", "name": "Othello · Genetic", "blurb": "Othello with an agent trained by evolutionary algorithms.", "tags": ["Kotlin", "Genetic Algorithms"], "url": "https://github.com/mehditeymorian/Othello-Game", "featured": false },
-    { "slug": "jnotes", "name": "JNotes", "blurb": "A collection of machine-learning and data-science notebooks.", "tags": ["Python", "Jupyter"], "url": "https://github.com/mehditeymorian/JNotes", "featured": false },
-    { "slug": "jwt", "name": "JWT CLI", "blurb": "A command-line encoder and decoder for JSON Web Tokens.", "tags": ["Go", "JWT"], "url": "https://github.com/mehditeymorian/jwt", "featured": false },
-    { "slug": "bake-matrix", "name": "Docker Bake + CI", "blurb": "A matrix build setup combining Docker Bake with GitLab CI.", "tags": ["Docker", "Gitlab CI"], "url": "https://github.com/mehditeymorian/bake-matrix", "featured": false }
+    {
+      "name": "H3 Viewer",
+      "title": "How many hexagons fit on a mountain?",
+      "blurb": "Drag the point on Damavand to move the grid. Change the resolution or draw your own area.",
+      "url": "https://mehditeymorian.github.io/h3viewer/",
+      "action": "Open H3 Viewer ↗"
+    },
+    {
+      "name": "Cutaway",
+      "title": "Why is my read already stale?",
+      "blurb": "Experiments for ideas in technical books. Pause replication, write a new value, then compare what each database sees.",
+      "url": "https://cutaway.codes/",
+      "action": "Explore Cutaway ↗"
+    },
+    {
+      "name": "System Design Atlas",
+      "title": "What goes into a system?",
+      "blurb": "From the people using it to the hardware running it. Pick a layer to explore the 40 areas of system design.",
+      "url": "https://mehditeymorian.github.io/system-design-atlas/",
+      "action": "Open the atlas ↗"
+    }
   ],
-  "stack": [
-    { "label": "backend", "items": ["Go", "SQL", "REST APIs", "Event-driven architecture", "Concurrency", "Python"] },
-    { "label": "messaging", "items": ["Kafka", "NATS", "RabbitMQ", "EMQX"] },
-    { "label": "infra", "items": ["Kubernetes", "Helm", "Docker", "GitLab CI/CD", "OpenTelemetry", "Prometheus", "Grafana"] },
-    { "label": "data", "items": ["PostgreSQL", "Redis", "MySQL", "ClickHouse"] }
+  "aboutProse": [
+    "I'm a software engineer interested in distributed systems, mathematics, and visualization.",
+    "I enjoy simplifying complex problems and building things that bring different fields together.",
+    "Outside of work, I enjoy running, hiking, photography, and the night sky."
+  ],
+  "contact": "If you're working on an interesting project, I'd love to hear about it.",
+  "socials": [
+    {
+      "label": "Email",
+      "href": "mailto:mehditeymorian322@gmail.com"
+    },
+    {
+      "label": "GitHub",
+      "href": "https://github.com/mehditeymorian"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/mehdi-teymorian"
+    }
   ],
   "trajectory": [
-    { "title": "Senior Software Engineer", "period": "2026 — now", "note": "Leads backend design and delivery for a high-traffic product.", "current": true },
-    { "title": "Software Engineer", "period": "2024 — 2026", "note": "Built a product backend from the ground up and ran it in production." },
-    { "title": "Graduate Researcher", "period": "2024 — 2026", "note": "Research on autoscaling for serverless cloud workloads." },
-    { "title": "Software Engineer", "period": "2022 — 2024", "note": "Backend services for a consumer product." },
-    { "title": "Junior Software Engineer", "period": "2021 — 2022", "note": "Real-time messaging infrastructure." },
-    { "title": "Backend Developer Intern", "period": "2021", "note": "Ecommerce microservices." },
-    { "title": "Mobile Developer", "period": "2018 — 2021", "note": "Independent consumer apps — where the habit turned professional." }
+    {
+      "title": "Senior Software Engineer",
+      "period": "2026 — now",
+      "note": "Leads backend design and delivery for a high-traffic product.",
+      "current": true
+    },
+    {
+      "title": "Software Engineer",
+      "period": "2024 — 2026",
+      "note": "Built a product backend from the ground up and ran it in production."
+    },
+    {
+      "title": "Graduate Researcher",
+      "period": "2024 — 2026",
+      "note": "Research on autoscaling for serverless cloud workloads."
+    },
+    {
+      "title": "Software Engineer",
+      "period": "2022 — 2024",
+      "note": "Backend services for a consumer product."
+    },
+    {
+      "title": "Junior Software Engineer",
+      "period": "2021 — 2022",
+      "note": "Real-time messaging infrastructure."
+    },
+    {
+      "title": "Backend Developer Intern",
+      "period": "2021",
+      "note": "Ecommerce microservices."
+    },
+    {
+      "title": "Mobile Developer",
+      "period": "2018 — 2021",
+      "note": "Independent consumer apps — where the habit turned professional."
+    }
   ],
   "education": [
-    { "school": "Shahid Beheshti University", "degree": "M.Sc. Software Engineering", "period": "2023 — 2026" },
-    { "school": "Shahid Beheshti University", "degree": "B.Sc. Computer Engineering", "period": "2018 — 2023" }
-  ],
-  "socials": [
-    { "label": "github", "href": "https://github.com/mehditeymorian", "icon": "github" },
-    { "label": "linkedin", "href": "https://www.linkedin.com/in/mehdi-teymorian", "icon": "linkedin" },
-    { "label": "medium", "href": "https://teymorian.medium.com", "icon": "medium" },
-    { "label": "email", "href": "mailto:mehditeymorian322@gmail.com", "icon": "mail" }
+    {
+      "school": "Shahid Beheshti University",
+      "degree": "M.Sc. Software Engineering",
+      "period": "2023 — 2026"
+    },
+    {
+      "school": "Shahid Beheshti University",
+      "degree": "B.Sc. Computer Engineering",
+      "period": "2018 — 2023"
+    }
   ],
   "cvPdf": null
 }

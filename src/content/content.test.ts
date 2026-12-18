@@ -6,8 +6,12 @@ describe('content privacy guard', () => {
     for (const role of trajectory) expect(Object.keys(role)).not.toContain('company')
   })
 
-  it('every project url points at the personal GitHub account', () => {
-    for (const p of projects) expect(p.url).toMatch(/^https:\/\/github\.com\/mehditeymorian\//)
+  it('links only to the three public project sites', () => {
+    expect(projects.map((p) => p.url)).toEqual([
+      'https://mehditeymorian.github.io/h3viewer/',
+      'https://cutaway.codes/',
+      'https://mehditeymorian.github.io/system-design-atlas/',
+    ])
   })
 
   // Deep scan against a local, gitignored blocklist (kept off the public repo so this file
