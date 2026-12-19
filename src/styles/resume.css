@@ -1,0 +1,675 @@
+/* The trail and its landmarks share the illustration's coordinate system. */
+#resume {
+  --trail: #cc561e;
+  --pin: #193852;
+  --ivory: #fffaf0;
+  --chip: #fffaf0eb;
+}
+#resume [hidden] {
+  display: none !important;
+}
+/* One full-screen dialog keeps the mountain in place under the résumé. */
+#resume {
+  --bar: clamp(88px, calc(44px + 7.6vh), 132px);
+  --wash: rgba(253, 251, 246, 0.68);
+  --readable: rgba(253, 251, 246, 0.92);
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--sky);
+}
+.night #resume {
+  --wash: rgba(16, 30, 49, 0.62);
+  --readable: rgba(16, 30, 49, 0.9);
+}
+#resume::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+#resume .dialog-head {
+  z-index: 5;
+  position: absolute;
+  inset: 0 0 auto;
+  max-width: 1720px;
+  height: var(--bar);
+  margin: 0 auto;
+  padding: 0 7%;
+  gap: 12px;
+  background: none;
+  border: none;
+}
+#resume .dialog-head h2 {
+  margin-right: auto;
+}
+#cv-title {
+  font:
+    500 19px/1.3 Geist,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.03em;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+#cv-title:before {
+  content: '';
+  height: 20px;
+  border-left: 1px solid currentColor;
+  opacity: 0.28;
+}
+.cv-brand {
+  width: 63px;
+  height: 40px;
+  margin-right: 6px;
+}
+#resume:not(.corporate) .mountain-icon,
+#resume.corporate .list-icon {
+  display: none;
+}
+.scene,
+.resume-sheet {
+  position: absolute;
+  inset: 0;
+  overscroll-behavior: contain;
+}
+.scene {
+  overflow: auto;
+  overflow-x: hidden;
+}
+.map-frame {
+  transform-origin: top left;
+}
+#resume.moving .illustration {
+  overflow: visible;
+}
+#resume.moving .scene {
+  overflow: hidden;
+}
+.resume-sheet {
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--bar);
+  background: linear-gradient(to right, var(--wash), var(--readable) 28% 72%, var(--wash));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.corporate .scene {
+  filter: blur(16px);
+  transform: scale(1.05);
+  pointer-events: none;
+}
+.corporate .resume-sheet {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.list-scroll {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  overscroll-behavior: contain;
+}
+.list-scroll:focus-visible {
+  outline: 2px solid var(--hot);
+  outline-offset: -3px;
+}
+.cv {
+  max-width: 860px;
+  width: 86%;
+  padding: clamp(10px, 2.2vh, 28px) 0 80px;
+  margin: auto;
+}
+.cv h3 {
+  font-size: clamp(29px, 2.6vw, 42px);
+  font-weight: 455;
+  letter-spacing: -0.043em;
+  margin: 0 0 25px;
+}
+.cv h3:not(:first-child) {
+  margin-top: 48px;
+}
+.cv article + article {
+  margin-top: 19px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  padding-top: 19px;
+}
+.cv .line {
+  font-size: clamp(17px, 1.3vw, 20px);
+  font-weight: 570;
+  letter-spacing: -0.026em;
+  margin-bottom: 5px;
+}
+.cv span {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.cv p {
+  font-size: 16px;
+  max-width: 70ch;
+  line-height: 1.55;
+}
+@media (min-width: 881px) {
+  .list-scroll {
+    mask-image: linear-gradient(transparent, black 10px, black calc(100% - 24px), transparent);
+  }
+}
+@media (max-width: 880px) {
+  #resume {
+    --bar: 72px;
+  }
+  #resume .dialog-head {
+    padding: 0 5%;
+    gap: 9px;
+  }
+  #resume:not(.corporate) .dialog-head {
+    background: var(--sky);
+  }
+  #resume #cv-title {
+    font-size: 21px;
+  }
+  #cv-title:before,
+  .cv-brand {
+    display: none;
+  }
+  .scene {
+    padding-top: var(--bar);
+    background: var(--paper);
+  }
+  .cv {
+    width: 88%;
+    padding: 20px 0 56px;
+  }
+  .cv h3 {
+    margin-bottom: 20px;
+  }
+  .cv h3:not(:first-child) {
+    margin-top: 36px;
+  }
+  .cv span {
+    font-size: 14px;
+  }
+  .cv p {
+    font-size: 15px;
+  }
+  .resume-sheet {
+    background: color-mix(in srgb, var(--paper) 78%, transparent);
+  }
+}
+@media (max-width: 420px) {
+  #resume {
+    --bar: 64px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene {
+    transition:
+      filter 0.35s ease,
+      transform 0.38s ease;
+  }
+  .resume-sheet {
+    transition:
+      opacity 0.28s ease,
+      visibility 0s linear 0.28s;
+  }
+  .corporate .resume-sheet {
+    transition-delay: 0s;
+  }
+  .cv {
+    transition: transform 0.35s ease;
+    transform: translateY(12px);
+  }
+  .corporate .cv {
+    transform: none;
+  }
+  #resume.moving .scene,
+  #resume.moving .resume-sheet {
+    transition: none;
+  }
+}
+
+.mode-button,
+.round,
+.close,
+.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  font-weight: 510;
+  font-size: 14px;
+  letter-spacing: -0.012em;
+}
+.mode-button,
+.round,
+.close {
+  border-radius: 28px;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.mode-button {
+  padding: 0 17px;
+}
+.round,
+.close {
+  width: 44px;
+  min-width: 44px;
+}
+.round svg,
+.close svg {
+  width: 20px;
+  height: 20px;
+}
+.mode-button:hover,
+.close:hover,
+.round:enabled:hover {
+  background: var(--button);
+  color: var(--on);
+  border-color: transparent;
+}
+.round:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+.play:hover {
+  color: var(--hot);
+}
+.ascent {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 1920px;
+  margin: auto;
+  height: 100dvh;
+  min-height: 590px;
+  overflow: hidden;
+}
+.illustration {
+  position: absolute;
+  inset: auto 0 0;
+  height: min(100%, 65vw);
+  min-height: 590px;
+  z-index: 0;
+  pointer-events: none;
+}
+.waypoints .stop {
+  pointer-events: auto;
+}
+.illustration img,
+.track,
+.waypoints {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.illustration img {
+  mask-image: linear-gradient(transparent, black 13%);
+}
+.illustration img.sun-detail {
+  object-fit: contain;
+  object-position: 61.97% 37.2%;
+  mask-image: radial-gradient(ellipse 2.15% 4.85% at 61.97% 37.2%, black 81%, transparent);
+}
+.night .illustration img {
+  filter: url(#twilight);
+}
+.illustration:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, var(--sky) 0%, transparent 46%);
+  opacity: 0.55;
+}
+.track,
+.waypoints {
+  z-index: 1;
+}
+.track {
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.map-frame {
+  position: absolute;
+  inset: 0;
+}
+.underlay {
+  stroke: #fffaf0e8;
+  stroke-width: 6;
+}
+.trail-ahead {
+  stroke: var(--pin);
+  stroke-width: 2;
+  stroke-dasharray: 3 7;
+}
+.travelled {
+  stroke: var(--trail);
+  stroke-width: 3.3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.stop {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  height: 44px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  color: var(--pin);
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+.stop:focus-visible {
+  outline: 2px solid var(--pin);
+  box-shadow: 0 0 0 7px var(--ivory);
+  outline-offset: 1px;
+}
+.bead {
+  width: 16px;
+  height: 16px;
+  display: block;
+  border-radius: 100%;
+  background: var(--pin);
+  border: 3px solid var(--ivory);
+  box-shadow: 0 1px 5px #0e273b55;
+}
+.stop.passed .bead {
+  background: var(--trail);
+}
+.stop:is([aria-current='step'], :hover, :focus-visible) {
+  z-index: 3;
+}
+.stop:is([aria-current='step'], :hover, :focus-visible) .bead {
+  background: var(--trail);
+  box-shadow:
+    0 0 0 2px var(--trail),
+    0 0 0 8px #f07e3236;
+  width: 20px;
+  height: 20px;
+}
+.year {
+  position: absolute;
+  left: calc(50% + 17px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--chip);
+  box-shadow: 0 1px 4px #182f4214;
+  font:
+    530 13px/1.35 Geist,
+    sans-serif;
+  white-space: nowrap;
+  letter-spacing: -0.012em;
+}
+.west .year {
+  right: calc(50% + 17px);
+  left: auto;
+}
+.start .year {
+  left: 50%;
+  top: calc(50% + 18px);
+  transform: translateX(-50%);
+}
+.stop:is([aria-current='step'], :hover, :focus-visible) .year {
+  color: var(--ivory);
+  background: var(--pin);
+}
+.stop.research .year {
+  left: 50%;
+  top: auto;
+  bottom: calc(50% + 17px);
+  transform: translateX(-50%);
+}
+.flag {
+  width: 29px;
+  height: 38px;
+  position: absolute;
+  left: calc(50% - 2px);
+  bottom: 50%;
+  overflow: visible;
+  pointer-events: none;
+}
+.chapter {
+  position: absolute;
+  z-index: 2;
+  left: 7%;
+  width: 31%;
+  max-width: 510px;
+  top: 50%;
+  transform: translateY(-44%);
+}
+.period {
+  font-size: clamp(15px, 1.24vw, 20px);
+  color: var(--hot);
+  font-weight: 550;
+  letter-spacing: -0.012em;
+}
+#stop-title {
+  font-size: clamp(36px, 3.65vw, 66px);
+  letter-spacing: -0.047em;
+  line-height: 1.13;
+  text-wrap: balance;
+  margin: 14px 0 20px;
+}
+#stop-copy {
+  font-size: clamp(16px, 1.27vw, 21px);
+  line-height: 1.58;
+  max-width: 40ch;
+}
+#stop-extra {
+  font-size: clamp(14px, 1.07vw, 17px);
+  margin-top: 12px;
+  color: var(--sub);
+}
+.trail-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 32px;
+}
+.position {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.play {
+  margin-left: 7px;
+  gap: 7px;
+}
+.play .icon {
+  width: 16px;
+  height: 16px;
+}
+.play[aria-pressed='false'] .pause-glyph,
+.play[aria-pressed='true'] .play-glyph {
+  display: none;
+}
+@media (min-width: 881px) and (max-width: 1100px) {
+  .chapter {
+    left: 5%;
+    width: 33%;
+  }
+  .trail-controls {
+    gap: 10px;
+  }
+  .play {
+    margin-left: 2px;
+  }
+  .year {
+    font-size: 12px;
+    padding: 3px 6px;
+  }
+}
+@media (max-width: 880px) {
+  .ascent {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+  }
+  .illustration {
+    height: clamp(310px, 80vw, 460px);
+    min-height: 0;
+    position: relative;
+    inset: auto;
+    overflow: hidden;
+    flex: none;
+    background: var(--sky);
+    z-index: 0;
+  }
+  .illustration:after {
+    display: none;
+  }
+  .map-frame {
+    position: absolute;
+    inset: 0 auto 0 -62.5%;
+    width: 178.57143%;
+  }
+  .chapter {
+    width: 100%;
+    max-width: 610px;
+    margin: 0 auto;
+    position: static;
+    transform: none;
+    padding: 26px 6% 34px;
+    display: flex;
+    flex-direction: column;
+  }
+  #stop-title {
+    font-size: clamp(27px, 6.6vw, 36px);
+    margin: 7px 0 12px;
+  }
+  #stop-copy {
+    max-width: none;
+    font-size: 16px;
+  }
+  .trail-controls {
+    gap: 12px;
+    margin: 0 0 20px;
+    order: -1;
+  }
+  .play {
+    margin-left: auto;
+  }
+  .year {
+    font-size: 11.5px;
+    padding: 2px 6px;
+  }
+  .flag {
+    width: 24px;
+    height: 30px;
+  }
+  .bead {
+    width: 14px;
+    height: 14px;
+    border-width: 2.5px;
+  }
+  .track .underlay {
+    stroke-width: 5;
+  }
+  .track .travelled {
+    stroke-width: 2.7;
+  }
+  .stop:is([aria-current='step'], :hover, :focus-visible) .bead {
+    width: 17px;
+    height: 17px;
+  }
+  .mode-button {
+    font-size: 13px;
+    padding: 0 12px;
+    gap: 7px;
+  }
+}
+@media (max-width: 420px) {
+  .year {
+    font-size: 11px;
+    padding: 2px 4px;
+  }
+  .stop.east .year {
+    left: calc(50% + 14px);
+  }
+  .west .year {
+    right: calc(50% + 14px);
+  }
+  .chapter {
+    padding-top: 18px;
+  }
+  .trail-controls {
+    margin-bottom: 13px;
+    gap: 10px;
+  }
+  #resume .dialog-head {
+    gap: 7px;
+    padding: 10px 4%;
+  }
+  #resume #cv-title {
+    font-size: 18px;
+  }
+  .mode-button {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 359px) {
+  .mode-button .icon {
+    display: none;
+  }
+  .trail-controls {
+    gap: 8px;
+  }
+  .play {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bead {
+    transition:
+      width 0.18s,
+      height 0.18s,
+      background 0.18s,
+      box-shadow 0.18s;
+  }
+  .travelled {
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.25, 0.55, 0.35, 1);
+  }
+  .ascent.arriving .travelled {
+    animation: climb 2.45s linear 0.42s both;
+  }
+  .ascent.arriving .stop {
+    animation: arrive 0.22s ease-out calc(0.42s + var(--delay)) both;
+  }
+  @keyframes climb {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -35%);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+  }
+}

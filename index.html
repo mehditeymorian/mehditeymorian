@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mehdi Teymorian — Senior Software Engineer</title>
+    <meta
+      name="description"
+      content="Backend infrastructure, distributed systems and interactive tools by Mehdi Teymorian. Explore H3 Viewer, Cutaway, System Design Atlas and my résumé."
+    />
+    <meta name="theme-color" content="#fcf4e7" />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Mehdi Teymorian — Senior Software Engineer" />
+    <meta
+      property="og:description"
+      content="Backend infrastructure, distributed systems and interactive tools by Mehdi Teymorian. Explore H3 Viewer, Cutaway, System Design Atlas and my résumé."
+    />
+    <meta property="og:image" content="https://mehditeymorian.ir/images/damavand.webp" />
+    <meta property="og:image:alt" content="A hiker at sunrise below Mount Damavand" />
+    <link rel="preload" href="/images/damavand.webp" as="image" />
+    <link rel="preload" href="/fonts/literata.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles/global.css" />
+    <link rel="stylesheet" href="/src/styles/resume.css" />
+  </head>
+  <body id="top">
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+        <symbol id="envelope" viewBox="0 0 24 24">
+          <rect x="2.5" y="4.5" width="19" height="15" rx="3" />
+          <path d="m3.3 6.5 7.4 5.6q1.3 1 2.6 0l7.4-5.6" />
+        </symbol>
+        <symbol id="logo" viewBox="0 0 84 48">
+          <path
+            d="M4 36C12 28 20 15 25 8C27 5 28 7 27 11L20 32C28 25 35 14 42 9C47 6 36 25 36 32C36 38 41 35 48 30M44 16Q63 10 80 10M64 9Q56 25 54 37Q54 41 60 36"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3.3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <filter id="twilight" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values=".55 .35 .1 0 0 .55 .35 .1 0 0 .55 .35 .1 0 0 0 0 0 1 0" />
+          <feComponentTransfer result="blue">
+            <feFuncR type="table" tableValues=".02 .04 .07 .12 .19 .26 .31 .31 .23 .094 .082" />
+            <feFuncG type="table" tableValues=".05 .09 .14 .20 .29 .38 .44 .44 .34 .17 .15" />
+            <feFuncB type="table" tableValues=".08 .15 .23 .33 .44 .55 .62 .62 .50 .28 .245" />
+          </feComponentTransfer>
+          <feColorMatrix
+            in="SourceGraphic"
+            type="matrix"
+            values="1.4 0 -1.4 0 -.16 .62 0 -.62 0 -.10 0 0 0 0 0 0 0 0 1 0"
+          />
+          <feComposite in2="blue" operator="arithmetic" k2="1" k3="1" />
+        </filter>
+      </defs>
+    </svg>
+    <main>
+      <section class="hero" aria-labelledby="name">
+        <div class="range" aria-hidden="true">
+          <img src="/images/damavand.webp" alt="" fetchpriority="high" />
+        </div>
+        <div class="shell">
+          <header>
+            <a class="brand" href="#top" aria-label="Mehdi Teymorian, home"
+              ><svg aria-hidden="true"><use href="#logo" /></svg
+            ></a>
+            <nav aria-label="Main">
+              <a href="#projects">Projects</a><a href="#about">About</a
+              ><button type="button" class="plain" data-cv aria-haspopup="dialog">
+                Résumé<svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+              </button>
+              <button type="button" class="theme" aria-label="Use dark theme" title="Use dark theme">
+                <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20.9 13A9 9 0 0 1 11 3.1a9 9 0 1 0 9.9 9.9Z" />
+                </svg>
+                <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path
+                    d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"
+                  />
+                </svg>
+              </button>
+            </nav>
+          </header>
+          <div class="intro">
+            <h1 id="name">Mehdi Teymorian</h1>
+            <p class="role">Senior Software Engineer</p>
+            <p class="lede">
+              I build distributed systems and make interactive tools to explain how they work.
+            </p>
+            <div class="links">
+              <a class="button" href="mailto:mehditeymorian322@gmail.com"
+                ><svg class="icon" aria-hidden="true"><use href="#envelope" /></svg>Get in touch</a
+              >
+              <a
+                class="social"
+                aria-label="GitHub"
+                title="GitHub"
+                href="https://github.com/mehditeymorian"
+                ><svg
+                  stroke="currentColor"
+                  fill="currentColor"
+                  stroke-width="0"
+                  viewBox="0 0 496 512"
+                  aria-hidden="true"
+                  height="1em"
+                  width="1em"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"
+                  ></path></svg
+              ></a>
+              <a
+                class="social linkedin"
+                aria-label="LinkedIn"
+                title="LinkedIn"
+                href="https://www.linkedin.com/in/mehdi-teymorian"
+                ><svg
+                  stroke="currentColor"
+                  fill="currentColor"
+                  stroke-width="0"
+                  viewBox="0 0 448 512"
+                  aria-hidden="true"
+                  height="1em"
+                  width="1em"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"
+                  ></path></svg
+              ></a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="shell" id="projects" aria-labelledby="project-title">
+        <div class="row">
+          <h2 id="project-title">Selected projects</h2>
+          <a class="plain more" href="https://github.com/mehditeymorian?tab=repositories"
+            ><span>More on </span>GitHub<svg class="icon" aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+        </div>
+        <div class="gallery">
+          <a class="project" href="https://mehditeymorian.github.io/h3viewer/">
+            <figure class="art map" aria-hidden="true">
+              <svg viewBox="0 0 360 180">
+                <g id="terrain"></g>
+                <g class="grid" id="cells"></g>
+              </svg>
+            </figure>
+            <div class="line">
+              <h3>H3 Viewer</h3>
+              <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+            </div>
+            <p>Draw a boundary on a map and see how H3 divides it into hexagons at different scales.</p>
+          </a>
+          <a class="project" href="https://cutaway.codes/">
+            <figure class="art data" aria-hidden="true">
+              <svg viewBox="0 0 360 180">
+                <defs>
+                  <pattern id="dots" patternUnits="userSpaceOnUse" width="13" height="13">
+                    <circle cx="6" cy="6" r=".8" fill="currentColor" stroke="none" opacity=".32" />
+                  </pattern>
+                  <pattern id="shade" patternUnits="userSpaceOnUse" width="4" height="4">
+                    <path d="M2 0v4" opacity=".29" stroke-width=".8" />
+                  </pattern>
+                  <g id="db">
+                    <ellipse cy="41" rx="40" ry="15" fill="#c38553" opacity=".18" stroke="none" />
+                    <g id="disc">
+                      <path d="M-34 0v18a34 12 0 0 0 68 0V0" fill="#f3d9b8" />
+                      <path d="M-34 0v18a34 12 0 0 0 68 0V0" fill="url(#shade)" />
+                      <ellipse rx="34" ry="12" fill="#fff5e3" />
+                      <path d="M-26 14v4m5-2v4" stroke-width="2.4" />
+                    </g>
+                    <use href="#disc" y="21" />
+                    <use href="#disc" />
+                    <use href="#disc" y="-21" />
+                    <ellipse cy="-21" rx="26" ry="8" stroke-dasharray="1 3" opacity=".55" />
+                  </g>
+                </defs>
+                <rect width="360" height="180" fill="url(#dots)" stroke="none" />
+                <path
+                  d="M-10 115h50l54-30m166 0 49-28h65M-10 128h55l55-31m163 0 49-27h62"
+                  stroke-dasharray="4 5"
+                  opacity=".46"
+                />
+                <g transform="translate(0 -7)">
+                  <use href="#db" x="101" y="91" />
+                  <use href="#db" x="259" y="91" />
+                  <path d="M136 82h82l-5-4m5 4-5 4M224 104h-82l5 4m-5-4 5-4" />
+                  <g class="move">
+                    <rect x="152" y="76" width="12" height="12" rx="2" fill="#e68a40" />
+                  </g>
+                  <circle cx="195" cy="104" r="4.5" fill="#fff6e2" />
+                </g>
+              </svg>
+            </figure>
+            <div class="line">
+              <h3>Cutaway</h3>
+              <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+            </div>
+            <p>
+              Pause database replication, write a value, and see why a read can still return the old one.
+            </p>
+          </a>
+          <a class="project" href="https://mehditeymorian.github.io/system-design-atlas/">
+            <figure class="art layers" aria-hidden="true">
+              <svg viewBox="0 0 360 180">
+                <defs>
+                  <pattern id="mesh" patternUnits="userSpaceOnUse" width="44" height="22">
+                    <path d="M0 0 44 22M44 0 0 22" stroke-width=".65" opacity=".24" />
+                  </pattern>
+                  <g id="sheet">
+                    <path d="M-76 0v6l76 36 76-36V0Z" fill="#83ac9d" />
+                    <path d="M0 36v6" />
+                    <path d="M0-36 76 0 0 36-76 0Z" />
+                    <path d="M0-36 76 0 0 36-76 0Z" fill="url(#mesh)" />
+                  </g>
+                </defs>
+                <g transform="translate(180 87)">
+                  <rect
+                    x="-180"
+                    y="-87"
+                    width="360"
+                    height="180"
+                    fill="url(#mesh)"
+                    stroke="none"
+                    opacity=".6"
+                  />
+                  <path
+                    d="M-108 12 0 65 108 12M-76-38v74M76-38v74M0-83V88"
+                    stroke-dasharray="3 4"
+                    opacity=".65"
+                  />
+                  <use href="#sheet" y="34" fill="#a3c6b7" />
+                  <use href="#sheet" y="0" fill="#c4dbd1" />
+                  <g class="float">
+                    <use href="#sheet" y="-34" fill="#eff5ed" />
+                    <path d="m-41-34 41-19 41 19-41 19Z" />
+                    <path d="m-21-43 42 18m0-18-42 18" />
+                    <g fill="#f5faf2">
+                      <circle cx="-41" cy="-34" r="4" />
+                      <circle cx="41" cy="-34" r="4" />
+                      <circle cy="-53" r="4" />
+                      <circle cy="-15" r="4" />
+                      <circle cy="-34" r="6" fill="#e29a50" />
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </figure>
+            <div class="line">
+              <h3>System Design Atlas</h3>
+              <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+            </div>
+            <p>
+              Explore 40 areas of system design, from the interface people use to the hardware
+              underneath.
+            </p>
+          </a>
+        </div>
+      </section>
+      <section id="about" class="shell" aria-labelledby="about-title">
+        <div>
+          <h2 id="about-title">About me</h2>
+          <img
+            class="portrait"
+            src="/images/portrait.jpeg"
+            width="98"
+            height="98"
+            loading="lazy"
+            alt="Mehdi Teymorian"
+          />
+        </div>
+        <div>
+          <p>
+            I'm a software engineer working on backend infrastructure and distributed systems. I hold a
+            master's degree in Software Engineering with a focus on cloud computing.
+          </p>
+          <p>
+            I love math, solving problems, and finding ways to visualize complex systems and data to
+            reveal hidden patterns. Lately, I've been trying to keep up with AI, learning a thousand
+            different things that will probably be obsolete by next week.
+          </p>
+          <p>
+            I try to spend as much time away from my desk as possible. I love running, cycling, and
+            taking photos to show my friends all the cool places I've been.
+          </p>
+          <button type="button" class="plain" data-cv aria-haspopup="dialog">
+            View résumé<svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer class="shell">
+      <p>© Mehdi Teymorian</p>
+      <div>
+        <a href="mailto:mehditeymorian322@gmail.com">Email</a
+        ><a href="https://github.com/mehditeymorian">GitHub</a
+        ><a href="https://www.linkedin.com/in/mehdi-teymorian">LinkedIn</a>
+      </div>
+    </footer>
+    <dialog id="resume" aria-labelledby="cv-title">
+      <div class="dialog-head row">
+        <svg class="cv-brand" aria-hidden="true"><use href="#logo" /></svg>
+        <h2 id="cv-title">Résumé</h2>
+        <button type="button" class="mode-button">
+          <svg class="icon list-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.4M3 12h.4M3 18h.4" stroke-width="2" />
+          </svg>
+          <svg class="icon mountain-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 19 9 5l5 9 3-5 5 10H2ZM6 11l3 2 3-2" />
+          </svg>
+          <span>Corporate View</span>
+        </button>
+        <button class="close" aria-label="Close résumé">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6 18 18M6 18 18 6" />
+          </svg>
+        </button>
+      </div>
+      <div class="scene" id="career-map">
+        <section class="ascent" aria-label="Career timeline">
+          <div class="illustration">
+            <div class="map-frame">
+              <svg class="track" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                <path class="underlay" />
+                <path class="trail-ahead" />
+                <path class="travelled" pathLength="1" />
+              </svg>
+              <div
+                class="waypoints"
+                role="group"
+                aria-label="Career milestones, from earliest to latest"
+              ></div>
+            </div>
+          </div>
+          <div class="chapter">
+            <div aria-live="polite" aria-atomic="true">
+              <div class="period"></div>
+              <h3 id="stop-title"></h3>
+              <p id="stop-copy"></p>
+              <p id="stop-extra"></p>
+            </div>
+            <div class="trail-controls">
+              <button type="button" class="round previous" aria-label="Previous milestone">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 12H4m7-7-7 7 7 7" />
+                </svg>
+              </button>
+              <span class="position"></span>
+              <button type="button" class="round next" aria-label="Next milestone">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 12h16m-7-7 7 7-7 7" />
+                </svg>
+              </button>
+              <button type="button" class="play" aria-pressed="false">
+                <svg class="icon play-glyph" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M6 4v16l13-8Z" />
+                </svg>
+                <svg class="icon pause-glyph" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-width="4" d="M7 5v14M17 5v14" />
+                </svg>
+                <span>Play timeline</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="resume-sheet" id="corporate-list" inert aria-hidden="true">
+        <div class="list-scroll" role="region" aria-label="Experience and education" tabindex="0">
+          <div class="cv">
+            <h3>Experience</h3>
+            <article>
+              <div class="line">Senior Software Engineer<span>2026 – Present</span></div>
+              <p>
+                I lead backend design and delivery for a high-traffic product, with a focus on
+                concurrency and production reliability.
+              </p>
+            </article>
+            <article>
+              <div class="line">Software Engineer<span>2024 – 2026</span></div>
+              <p>
+                I built event processing and background workers in Go, then worked on making database
+                transactions faster and safer.
+              </p>
+            </article>
+            <article>
+              <div class="line">Software Engineer<span>2022 – 2024</span></div>
+              <p>
+                I developed recommendation and payment services and redesigned how they stored and
+                queried data.
+              </p>
+            </article>
+            <article>
+              <div class="line">Junior Software Engineer<span>2021 – 2022</span></div>
+              <p>
+                I worked on real-time messaging infrastructure and improved how we collected metrics.
+              </p>
+            </article>
+            <article>
+              <div class="line">Backend Developer Intern<span>2021</span></div>
+              <p>I worked on microservices for e-commerce.</p>
+            </article>
+            <article>
+              <div class="line">Mobile Developer<span>2018 – 2021</span></div>
+              <p>I built independent mobile apps.</p>
+            </article>
+            <h3>Education &amp; research</h3>
+            <article>
+              <div class="line">MSc in Software Engineering<span>2023 – 2026</span></div>
+              <p>
+                I studied how to predict changes in traffic and scale serverless workloads ahead of
+                demand.
+              </p>
+            </article>
+            <article>
+              <div class="line">BSc in Computer Engineering<span>2018 – 2023</span></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
